@@ -45,8 +45,8 @@ void Test(){
     assert(cab2.getPosY() == 6.7);
     assert(cab2.getPosZ() == 7.9);
 
-    cab1.setMaterial("Metal");
-    assert(cab1.getMaterial() == "Metal");
+    cab1.setMaterial("metal");
+    assert(cab1.getMaterial() == "metal");
 
     cab1.setSizeX(-2.3);
     assert(cab1.getSizeX() == 2.5);

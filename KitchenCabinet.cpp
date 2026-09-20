@@ -18,7 +18,7 @@ void KitchenCabinet::setSizeX(double sx){if (sx > 0) sizeX = sx;}
 void KitchenCabinet::setSizeY(double sy) {if (sy > 0) sizeY = sy;}
 void KitchenCabinet::setSizeZ(double sz) {if (sz > 0) sizeZ = sz;}
 void KitchenCabinet::setPos(double px, double py, double pz)
-{ posX = px, posY = py, posZ = pz;}
+{posX = px, posY = py, posZ = pz;}
 
 bool KitchenCabinet::intersection(const KitchenCabinet& other) const{
     bool intersX = std::abs(posX - other.posX) < (sizeX + other.sizeX)/2;

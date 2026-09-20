@@ -53,20 +53,20 @@ public:
     /// Устанавливает новый материал.
     void setMaterial(const std::string& mat);
 
-    /// Устанавливает размер X (с валидацией > 0).
+    /// Устанавливает размер X.
     void setSizeX(double sx);
 
-    /// Устанавливает размер Y (с валидацией > 0).
+    /// Устанавливает размер Y.
     void setSizeY(double sy);
 
-    /// Устанавливает размер Z (с валидацией > 0).
+    /// Устанавливает размер Z.
     void setSizeZ(double sz);
 
     /// Устанавливает координаты центра.
     void setPos(double px, double py, double pz);
 
     /**
-     * @brief Проверяет пересечение с другим шкафом (AABB).
+     * @brief Проверяет пересечение с другим шкафом.
      * @param other Другой объект KitchenCabinet.
      * @return true при пересечении, иначе false.
      */
