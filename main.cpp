@@ -7,12 +7,24 @@
 #include "ConsoleInterface.h"
 #include "KitchenCabinet.h"
 #include "KitchenObject.h"
+#include "KitchenPlan.h"
+#include <windows.h>
+#include <psapi.h>
 
 #define RUN_TESTS
 
+void printMemoryUsage() {
+    PROCESS_MEMORY_COUNTERS memory;
+
+    GetProcessMemoryInfo(
+            GetCurrentProcess(), &memory, sizeof(memory));
+    std::cout << "Memory usage: "
+              << memory.WorkingSetSize / 1024
+              << " KB" << std::endl;
+}
+
 void Test() {
     std::cout << "Running tests..." << std::endl;
-
 
     KitchenCabinet unknownCab;
 
@@ -39,10 +51,7 @@ void Test() {
     assert(unknownCab.getPosY() == 89);
     assert(unknownCab.getPosZ() == 1000);
 
-    KitchenCabinet cab1(
-        "wood", 2.5, 3.5, 4.5, 5.5, 6.7, 7.9
-    );
-
+    KitchenCabinet cab1("wood", 2.5, 3.5, 4.5, 5.5, 6.7, 7.9);
     KitchenCabinet cab2(cab1);
 
     assert(cab2.getMaterial() == "wood");
@@ -64,17 +73,18 @@ void Test() {
     assert(cab1.intersection(cab2));
 
     cab1.setPos(40, 50, 60);
-
     assert(!cab1.intersection(cab2));
 
-    KitchenCabinet invalidCab(
-        "metal", -5, -4, -3, 0, 0, 0
-    );
+    KitchenCabinet invalidCab("metal", -5, -4, -3, 0, 0, 0);
 
     assert(invalidCab.getSizeX() == 0);
     assert(invalidCab.getSizeY() == 0);
     assert(invalidCab.getSizeZ() == 0);
 
+    KitchenCabinet cabinetA("wood", 2, 2, 2, 0, 0, 0);
+    KitchenCabinet cabinetB("metal", 2, 2, 2, 2, 0, 0);
+
+    assert(!cabinetA.intersection(cabinetB));
 
     Appliance appliance;
 
@@ -108,9 +118,7 @@ void Test() {
     appliance.turnOff();
     assert(!appliance.isTurnedOn());
 
-    Appliance plita(
-        "Plita", 0.6, 0.6, 0.5, 2, 3, 0.5
-    );
+    Appliance plita("Plita", 0.6, 0.6, 0.5, 2, 3, 0.5);
 
     assert(plita.getName() == "Plita");
     assert(plita.getSizeX() == 0.6);
@@ -132,14 +140,8 @@ void Test() {
     assert(plitaCopy.getPosZ() == 0.5);
     assert(!plitaCopy.isTurnedOn());
 
-
-    KitchenCabinet cabinet(
-        "wood", 2, 2, 2, 0, 0, 0
-    );
-
-    Appliance fridge(
-        "fridge", 1, 1, 2, 5, 0, 1
-    );
+    KitchenCabinet cabinet("wood", 2, 2, 2, 0, 0, 0);
+    Appliance fridge("fridge", 1, 1, 2, 5, 0, 1);
 
     const KitchenObject& object1 = cabinet;
     const KitchenObject& object2 = fridge;
@@ -147,67 +149,237 @@ void Test() {
     assert(object1.getType() == "KitchenCabinet");
     assert(object2.getType() == "Appliance");
 
+    KitchenCabinet testCabinet("wood", 2, 2, 2, 0, 0, 0);
+    Appliance testAppliance("oven", 1, 1, 1, 0, 0, 0);
 
-    std::istringstream cabinetInput(
-        "1\n"
-        "wood\n"
-        "2 3 4\n"
-        "5 6 7\n"
+    assert(testCabinet.intersection(testAppliance));
+
+    KitchenPlan emptyPlan;
+
+    assert(emptyPlan.getSizeX() == 0);
+    assert(emptyPlan.getSizeY() == 0);
+    assert(emptyPlan.getSizeZ() == 0);
+    assert(!emptyPlan.checkConditions());
+
+    KitchenPlan invalidPlan(-1, 5, 3);
+
+    assert(invalidPlan.getSizeX() == 0);
+    assert(invalidPlan.getSizeY() == 5);
+    assert(invalidPlan.getSizeZ() == 3);
+    assert(!invalidPlan.checkConditions());
+
+    KitchenPlan plan(10, 10, 3);
+
+    assert(plan.getSizeX() == 10);
+    assert(plan.getSizeY() == 10);
+    assert(plan.getSizeZ() == 3);
+    assert(plan.checkConditions());
+
+    KitchenPlan planCopy(plan);
+
+    assert(planCopy.getSizeX() == 10);
+    assert(planCopy.getSizeY() == 10);
+    assert(planCopy.getSizeZ() == 3);
+    assert(planCopy.getCabinets().empty());
+    assert(planCopy.getAppliances().empty());
+    assert(planCopy.checkConditions());
+
+    KitchenCabinet cabinet1("wood", 2, 2, 2, 2, 2, 1);
+    KitchenCabinet cabinet2("wood", 2, 2, 2, 6, 2, 1);
+
+    plan.addCabinet(cabinet1);
+    plan.addCabinet(cabinet2);
+
+    assert(plan.getCabinets().size() == 2);
+    assert(plan.checkConditions());
+
+    KitchenPlan copiedFilledPlan(plan);
+
+    assert(copiedFilledPlan.getCabinets().size() == 2);
+    assert(copiedFilledPlan.getAppliances().empty());
+    assert(copiedFilledPlan.checkConditions());
+
+    Appliance appliance1("fridge", 1, 1, 2, 8, 8, 1);
+
+    plan.addAppliance(appliance1);
+
+    assert(plan.getAppliances().size() == 1);
+    assert(plan.checkConditions());
+
+    KitchenPlan differentMaterialsPlan(10, 10, 3);
+
+    differentMaterialsPlan.addCabinet(
+            KitchenCabinet("wood", 2, 2, 2, 2, 2, 1)
+    );
+    differentMaterialsPlan.addCabinet(
+            KitchenCabinet("metal", 2, 2, 2, 5, 2, 1)
     );
 
-    std::ostringstream cabinetOutput;
+    assert(!differentMaterialsPlan.checkConditions());
 
-    runConsoleInterface(cabinetInput, cabinetOutput);
+    KitchenPlan distantMaterialsPlan(10, 10, 3);
 
-    std::string cabinetResult = cabinetOutput.str();
-
-    assert(cabinetResult.find("Object type: KitchenCabinet")
-           != std::string::npos);
-
-    assert(cabinetResult.find("Material: wood")
-           != std::string::npos);
-
-    assert(cabinetResult.find("Size: 2 3 4")
-           != std::string::npos);
-
-    assert(cabinetResult.find("Position: 5 6 7")
-           != std::string::npos);
-
-
-    std::istringstream applianceInput(
-        "2\n"
-        "fridge\n"
-        "1 2 3\n"
-        "4 5 6\n"
-        "1\n"
+    distantMaterialsPlan.addCabinet(
+            KitchenCabinet("wood", 2, 2, 2, 2, 2, 1)
+    );
+    distantMaterialsPlan.addCabinet(
+            KitchenCabinet("metal", 2, 2, 2, 6, 2, 1)
     );
 
-    std::ostringstream applianceOutput;
+    assert(distantMaterialsPlan.checkConditions());
 
-    runConsoleInterface(applianceInput, applianceOutput);
+    KitchenPlan intersectingCabinetsPlan(10, 10, 3);
 
-    std::string applianceResult = applianceOutput.str();
+    intersectingCabinetsPlan.addCabinet(
+            KitchenCabinet("wood", 2, 2, 2, 2, 2, 1)
+    );
+    intersectingCabinetsPlan.addCabinet(
+            KitchenCabinet("wood", 2, 2, 2, 3, 2, 1)
+    );
 
-    assert(applianceResult.find("Object type: Appliance")
-           != std::string::npos);
+    assert(!intersectingCabinetsPlan.checkConditions());
 
-    assert(applianceResult.find("Name: fridge")
-           != std::string::npos);
+    KitchenPlan floatingAppliancePlan(10, 10, 3);
 
-    assert(applianceResult.find("State: ON")
-           != std::string::npos);
+    floatingAppliancePlan.addAppliance(
+            Appliance("fridge", 1, 1, 2, 5, 5, 2)
+    );
 
+    assert(!floatingAppliancePlan.checkConditions());
 
-    std::istringstream wrongInput("10\n");
-    std::ostringstream wrongOutput;
+    KitchenPlan intersectingAppliancesPlan(10, 10, 3);
 
-    runConsoleInterface(wrongInput, wrongOutput);
+    intersectingAppliancesPlan.addAppliance(
+            Appliance("fridge", 2, 2, 2, 2, 2, 1)
+    );
+    intersectingAppliancesPlan.addAppliance(
+            Appliance("oven", 2, 2, 2, 3, 2, 1)
+    );
 
-    std::string wrongResult = wrongOutput.str();
+    assert(!intersectingAppliancesPlan.checkConditions());
 
-    assert(wrongResult.find("Unknown command.")
-           != std::string::npos);
+    KitchenPlan intersectingObjectsPlan(10, 10, 3);
 
+    intersectingObjectsPlan.addCabinet(
+            KitchenCabinet("wood", 2, 2, 2, 2, 2, 1)
+    );
+    intersectingObjectsPlan.addAppliance(
+            Appliance("oven", 1, 1, 2, 2, 2, 1)
+    );
+
+    assert(!intersectingObjectsPlan.checkConditions());
+
+    std::istringstream emptyKitchenInput(
+            "10 10 3\n"
+            "3\n"
+            "0\n"
+    );
+    std::ostringstream emptyKitchenOutput;
+
+    runConsoleInterface(emptyKitchenInput, emptyKitchenOutput);
+
+    const std::string emptyKitchenResult = emptyKitchenOutput.str();
+
+    assert(emptyKitchenResult.find("Kitchen planner") != std::string::npos);
+    assert(emptyKitchenResult.find("Kitchen cabinets: 0") != std::string::npos);
+    assert(emptyKitchenResult.find("Appliances: 0") != std::string::npos);
+    assert(emptyKitchenResult.find("The kitchen is empty") != std::string::npos);
+    assert(emptyKitchenResult.find("Exiting kitchen planner.") != std::string::npos);
+
+    std::istringstream cabinetInterfaceInput(
+            "10 10 3\n"
+            "1\n"
+            "wood\n"
+            "2 2 2\n"
+            "2 2 1\n"
+            "3\n"
+            "0\n"
+    );
+    std::ostringstream cabinetInterfaceOutput;
+
+    runConsoleInterface(cabinetInterfaceInput, cabinetInterfaceOutput);
+
+    const std::string cabinetInterfaceResult = cabinetInterfaceOutput.str();
+
+    assert(cabinetInterfaceResult.find("Kitchen cabinet added.") != std::string::npos);
+    assert(cabinetInterfaceResult.find("Kitchen cabinets: 1") != std::string::npos);
+    assert(cabinetInterfaceResult.find("Material: wood") != std::string::npos);
+    assert(cabinetInterfaceResult.find("Size: 2 2 2") != std::string::npos);
+    assert(cabinetInterfaceResult.find("Position: 2 2 1") != std::string::npos);
+
+    std::istringstream applianceInterfaceInput(
+            "10 10 3\n"
+            "2\n"
+            "fridge\n"
+            "1 1 2\n"
+            "5 5 1\n"
+            "1\n"
+            "2\n"
+            "oven\n"
+            "1 1 1\n"
+            "8 8 0.5\n"
+            "0\n"
+            "3\n"
+            "0\n"
+    );
+    std::ostringstream applianceInterfaceOutput;
+
+    runConsoleInterface(applianceInterfaceInput, applianceInterfaceOutput);
+
+    const std::string applianceInterfaceResult = applianceInterfaceOutput.str();
+
+    assert(applianceInterfaceResult.find("Appliance added.") != std::string::npos);
+    assert(applianceInterfaceResult.find("Appliances: 2") != std::string::npos);
+    assert(applianceInterfaceResult.find("Name: fridge") != std::string::npos);
+    assert(applianceInterfaceResult.find("Name: oven") != std::string::npos);
+    assert(applianceInterfaceResult.find("State: ON") != std::string::npos);
+    assert(applianceInterfaceResult.find("State: OFF") != std::string::npos);
+
+    std::istringstream validConditionsInput(
+            "10 10 3\n"
+            "1\n"
+            "wood\n"
+            "2 2 2\n"
+            "2 2 1\n"
+            "4\n"
+            "0\n"
+    );
+    std::ostringstream validConditionsOutput;
+
+    runConsoleInterface(validConditionsInput, validConditionsOutput);
+
+    assert(validConditionsOutput.str().find(
+            "Kitchen conditions are satisfied"
+    ) != std::string::npos);
+
+    std::istringstream invalidConditionsInput(
+            "10 10 3\n"
+            "2\n"
+            "fridge\n"
+            "1 1 2\n"
+            "5 5 2\n"
+            "0\n"
+            "4\n"
+            "0\n"
+    );
+    std::ostringstream invalidConditionsOutput;
+
+    runConsoleInterface(invalidConditionsInput, invalidConditionsOutput);
+
+    assert(invalidConditionsOutput.str().find(
+            "Kitchen conditions are not satisfied"
+    ) != std::string::npos);
+
+    std::istringstream unknownCommandInput(
+            "10 10 3\n"
+            "99\n"
+            "0\n"
+    );
+    std::ostringstream unknownCommandOutput;
+
+    runConsoleInterface(unknownCommandInput, unknownCommandOutput);
+
+    assert(unknownCommandOutput.str().find("Unknown command.") != std::string::npos);
 
     std::cout << "Tests passed." << std::endl;
 }
@@ -218,6 +390,8 @@ int main() {
 #else
     runConsoleInterface(std::cin, std::cout);
 #endif
+
+    printMemoryUsage();
 
     return 0;
 }

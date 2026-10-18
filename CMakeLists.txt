@@ -12,6 +12,8 @@ add_executable(OOP2026
         Appliance.cpp
         Appliance.h
         main.cpp
+        KitchenPlan.cpp
+        KitchenPlan.h
         ConsoleInterface.h
         ConsoleInterface.cpp
 )

@@ -21,7 +21,5 @@ public:
 
     void setMaterial(const std::string& mat);
 
-    bool intersection(const KitchenCabinet& other) const;
-
     std::string getType() const override;
 };

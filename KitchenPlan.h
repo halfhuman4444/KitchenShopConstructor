@@ -1,0 +1,39 @@
+
+#pragma once
+
+#include <vector>
+
+#include "KitchenCabinet.h"
+#include "Appliance.h"
+
+class KitchenPlan {
+private:
+    double sizeX;
+    double sizeY;
+    double sizeZ;
+
+    std::vector<KitchenCabinet> cabinets;
+    std::vector<Appliance> appliances;
+
+public:
+    KitchenPlan();
+
+    KitchenPlan(double sx, double sy, double sz);
+
+    KitchenPlan(const KitchenPlan& other) = default;
+
+    double getSizeX() const;
+    double getSizeY() const;
+    double getSizeZ() const;
+
+    void addCabinet(const KitchenCabinet& cabinet);
+    void addAppliance(const Appliance& appliance);
+
+    const std::vector<KitchenCabinet>&
+    getCabinets() const;
+
+    const std::vector<Appliance>&
+    getAppliances() const;
+
+    bool checkConditions() const;
+};
