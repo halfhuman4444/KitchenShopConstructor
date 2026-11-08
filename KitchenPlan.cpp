@@ -1,20 +1,26 @@
-
 #include "KitchenPlan.h"
 
-#include <algorithm>
+
 #include <cmath>
+#include <stdexcept>
 
 KitchenPlan::KitchenPlan()
-        : sizeX(0),
-          sizeY(0),
-          sizeZ(0) {
+        : sizeX(1),
+          sizeY(1),
+          sizeZ(1) {
 }
 
-KitchenPlan::KitchenPlan(
-        double sx, double sy, double sz)
-        : sizeX(sx > 0 ? sx : 0),
-          sizeY(sy > 0 ? sy : 0),
-          sizeZ(sz > 0 ? sz : 0) {
+KitchenPlan::KitchenPlan(double sx, double sy, double sz)
+        : sizeX(sx),
+          sizeY(sy),
+          sizeZ(sz) {
+
+    if (sx <= 0 ||
+        sy <= 0 ||
+        sz <= 0) {
+        throw std::invalid_argument(
+                "wrong size(s)");
+    }
 }
 
 double KitchenPlan::getSizeX() const {
@@ -39,6 +45,24 @@ void KitchenPlan::addAppliance(
     appliances.push_back(appliance);
 }
 
+bool KitchenPlan::removeCabinet(std::size_t index) {
+    if (index >= cabinets.size()) {
+        return false;
+    }
+
+    cabinets.erase(cabinets.begin() + index);
+    return true;
+}
+
+bool KitchenPlan::removeAppliance(std::size_t index) {
+    if (index >= appliances.size()) {
+        return false;
+    }
+
+    appliances.erase(appliances.begin() + index);
+    return true;
+}
+
 const std::vector<KitchenCabinet>&
 KitchenPlan::getCabinets() const {
     return cabinets;
@@ -50,18 +74,42 @@ KitchenPlan::getAppliances() const {
 }
 
 bool KitchenPlan::checkConditions() const {
-    const double minDistance = 2.0;
+    constexpr double EPSILON = 1e-9;
+    constexpr double MIN_DISTANCE = 2.0;
 
-    if (sizeX <= 0 || sizeY <= 0 || sizeZ <= 0) {
-        return false;
+    auto isInsideKitchen = [this](const KitchenObject& object) {
+        double minX = object.getPosX() - object.getSizeX() / 2;
+        double maxX = object.getPosX() + object.getSizeX() / 2;
+
+        double minY = object.getPosY() - object.getSizeY() / 2;
+        double maxY = object.getPosY() + object.getSizeY() / 2;
+
+        double minZ = object.getPosZ() - object.getSizeZ() / 2;
+        double maxZ = object.getPosZ() + object.getSizeZ() / 2;
+
+        return minX >= -EPSILON &&
+               minY >= -EPSILON &&
+               minZ >= -EPSILON &&
+               maxX <= sizeX + EPSILON &&
+               maxY <= sizeY + EPSILON &&
+               maxZ <= sizeZ + EPSILON;
+    };
+
+    for (const KitchenCabinet& cabinet : cabinets) {
+        if (!isInsideKitchen(cabinet)) {
+            return false;
+        }
     }
 
     for (const Appliance& appliance : appliances) {
-        double bottomZ =
-                appliance.getPosZ()
-                - appliance.getSizeZ() / 2;
+        if (!isInsideKitchen(appliance)) {
+            return false;
+        }
 
-        if (bottomZ != 0) {
+        double bottomZ =
+                appliance.getPosZ() - appliance.getSizeZ() / 2;
+
+        if (std::abs(bottomZ) > EPSILON) {
             return false;
         }
     }
@@ -100,7 +148,7 @@ bool KitchenPlan::checkConditions() const {
                         dx * dx + dy * dy + dz * dz
                 );
 
-                if (distance < minDistance) {
+                if (distance < MIN_DISTANCE - EPSILON) {
                     return false;
                 }
             }

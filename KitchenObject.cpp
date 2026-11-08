@@ -1,22 +1,33 @@
 #include "KitchenObject.h"
 
+#include <cmath>
+#include <stdexcept>
+
 KitchenObject::KitchenObject()
-    : sizeX(0),
-      sizeY(0),
-      sizeZ(0),
-      posX(0),
-      posY(0),
-      posZ(0) {
+        : sizeX(1),
+          sizeY(1),
+          sizeZ(1),
+          posX(0),
+          posY(0),
+          posZ(0) {
 }
 
-KitchenObject::KitchenObject(double sx, double sy, double sz,
-                             double px, double py, double pz)
-    : sizeX(sx > 0 ? sx : 0),
-      sizeY(sy > 0 ? sy : 0),
-      sizeZ(sz > 0 ? sz : 0),
-      posX(px),
-      posY(py),
-      posZ(pz) {
+KitchenObject::KitchenObject(
+        double sx, double sy, double sz,
+        double px, double py, double pz)
+        : sizeX(sx),
+          sizeY(sy),
+          sizeZ(sz),
+          posX(px),
+          posY(py),
+          posZ(pz) {
+
+    if (sx <= 0 ||
+        sy <= 0 ||
+        sz <= 0) {
+        throw std::invalid_argument("wrong size(s)");
+    }
+
 }
 
 double KitchenObject::getSizeX() const {
@@ -44,24 +55,31 @@ double KitchenObject::getPosZ() const {
 }
 
 void KitchenObject::setSizeX(double sx) {
-    if (sx > 0) {
-        sizeX = sx;
+    if (sx <= 0) {
+        throw std::invalid_argument("wrong size");
     }
+
+    sizeX = sx;
 }
 
 void KitchenObject::setSizeY(double sy) {
-    if (sy > 0) {
-        sizeY = sy;
+    if (sy <= 0) {
+        throw std::invalid_argument("wrong size");
     }
+
+    sizeY = sy;
 }
 
 void KitchenObject::setSizeZ(double sz) {
-    if (sz > 0) {
-        sizeZ = sz;
+    if (sz <= 0) {
+        throw std::invalid_argument("wrong size");
     }
+
+    sizeZ = sz;
 }
 
 void KitchenObject::setPos(double px, double py, double pz) {
+
     posX = px;
     posY = py;
     posZ = pz;
@@ -70,17 +88,19 @@ void KitchenObject::setPos(double px, double py, double pz) {
 bool KitchenObject::intersection(
         const KitchenObject& other) const {
 
+    constexpr double EPSILON = 1e-9;
+
     bool intersectsX =
-            std::abs(getPosX() - other.getPosX()) <
-            (getSizeX() + other.getSizeX()) / 2;
+            std::abs(posX - other.posX) <
+            (sizeX + other.sizeX) / 2 - EPSILON;
 
     bool intersectsY =
-            std::abs(getPosY() - other.getPosY()) <
-            (getSizeY() + other.getSizeY()) / 2;
+            std::abs(posY - other.posY) <
+            (sizeY + other.sizeY) / 2 - EPSILON;
 
     bool intersectsZ =
-            std::abs(getPosZ() - other.getPosZ()) <
-            (getSizeZ() + other.getSizeZ()) / 2;
+            std::abs(posZ - other.posZ) <
+            (sizeZ + other.sizeZ) / 2 - EPSILON;
 
     return intersectsX && intersectsY && intersectsZ;
 }

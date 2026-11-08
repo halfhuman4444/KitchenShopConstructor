@@ -1,4 +1,3 @@
-
 #pragma once
 
 #include <vector>
@@ -28,6 +27,9 @@ public:
 
     void addCabinet(const KitchenCabinet& cabinet);
     void addAppliance(const Appliance& appliance);
+
+    bool removeCabinet(std::size_t index);
+    bool removeAppliance(std::size_t index);
 
     const std::vector<KitchenCabinet>&
     getCabinets() const;

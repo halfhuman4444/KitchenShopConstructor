@@ -17,7 +17,7 @@ public:
 
     KitchenCabinet(const KitchenCabinet& other) = default;
 
-    std::string getMaterial() const;
+    const std::string& getMaterial() const;
 
     void setMaterial(const std::string& mat);
 
