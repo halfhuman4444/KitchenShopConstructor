@@ -15,7 +15,7 @@
 #include <windows.h>
 #include <psapi.h>
 
-#define RUN_TESTS
+
 
 void printMemoryUsage() {
     PROCESS_MEMORY_COUNTERS memory;
@@ -517,13 +517,29 @@ void Test() {
 }
 
 int main() {
+    KitchenCabinet* cabinet111;
+    std::cout<<"hello0";
+    try{
+        std::cout<<"hello1";
+        cabinet111 = new KitchenCabinet("", 2, 2, 2, -2, 2, 1);
+
+    }
+    catch(...)
+    {
+        std::cout<<"hello2";
+    }
+    std::cout<<"hello3";
+    std::cout<<"--"<<"--"<<cabinet111->getPosX();
+    std::cout<<"hello4";
+
+
 #ifdef RUN_TESTS
     Test();
 #else
-    runConsoleInterface(std::cin, std::cout);
+    //runConsoleInterface(std::cin, std::cout);
 #endif
 
-    printMemoryUsage();
+    //printMemoryUsage();
 
     return 0;
 }
