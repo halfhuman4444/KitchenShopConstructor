@@ -1,5 +1,7 @@
 #pragma once
 
+#include <istream>
+#include <ostream>
 #include <vector>
 
 #include "KitchenCabinet.h"
@@ -38,4 +40,9 @@ public:
     getAppliances() const;
 
     bool checkConditions() const;
+
+    bool operator==(const KitchenPlan& other) const;
 };
+
+std::ostream& operator<<(std::ostream& out, const KitchenPlan& plan);
+std::istream& operator>>(std::istream& in, KitchenPlan& plan);

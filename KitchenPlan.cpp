@@ -1,6 +1,6 @@
 #include "KitchenPlan.h"
 
-
+#include <algorithm>
 #include <cmath>
 #include <stdexcept>
 
@@ -174,4 +174,68 @@ bool KitchenPlan::checkConditions() const {
     }
 
     return true;
+}
+bool KitchenPlan::operator==(const KitchenPlan& other) const {
+    constexpr double EPSILON = 1e-9;
+
+    return std::abs(sizeX - other.sizeX) < EPSILON &&
+           std::abs(sizeY - other.sizeY) < EPSILON &&
+           std::abs(sizeZ - other.sizeZ) < EPSILON &&
+           cabinets == other.cabinets &&
+           appliances == other.appliances;
+}
+
+std::ostream& operator<<(std::ostream& out, const KitchenPlan& plan) {
+    out << plan.getSizeX() << ' ' << plan.getSizeY() << ' '
+        << plan.getSizeZ();
+
+    out << ' ' << plan.getCabinets().size();
+    for (const KitchenCabinet& cabinet : plan.getCabinets()) {
+        out << ' ' << cabinet;
+    }
+
+    out << ' ' << plan.getAppliances().size();
+    for (const Appliance& appliance : plan.getAppliances()) {
+        out << ' ' << appliance;
+    }
+    return out;
+}
+
+std::istream& operator>>(std::istream& in, KitchenPlan& plan) {
+    double sx, sy, sz;
+    std::size_t cabinetCount;
+
+    if (!(in >> sx >> sy >> sz >> cabinetCount)) {
+        return in;
+    }
+
+    try {
+        KitchenPlan result(sx, sy, sz);
+
+        for (std::size_t i = 0; i < cabinetCount; ++i) {
+            KitchenCabinet cabinet;
+            if (!(in >> cabinet)) {
+                return in;
+            }
+            result.addCabinet(cabinet);
+        }
+
+        std::size_t applianceCount;
+        if (!(in >> applianceCount)) {
+            return in;
+        }
+
+        for (std::size_t i = 0; i < applianceCount; ++i) {
+            Appliance appliance;
+            if (!(in >> appliance)) {
+                return in;
+            }
+            result.addAppliance(appliance);
+        }
+
+        plan = result;
+    } catch (const std::invalid_argument&) {
+        in.setstate(std::ios::failbit);
+    }
+    return in;
 }

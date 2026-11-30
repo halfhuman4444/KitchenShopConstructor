@@ -104,3 +104,13 @@ bool KitchenObject::intersection(
 
     return intersectsX && intersectsY && intersectsZ;
 }
+bool KitchenObject::operator==(const KitchenObject& other) const {
+    constexpr double EPSILON = 1e-9;
+
+    return std::abs(sizeX - other.sizeX) < EPSILON &&
+           std::abs(sizeY - other.sizeY) < EPSILON &&
+           std::abs(sizeZ - other.sizeZ) < EPSILON &&
+           std::abs(posX - other.posX) < EPSILON &&
+           std::abs(posY - other.posY) < EPSILON &&
+           std::abs(posZ - other.posZ) < EPSILON;
+}

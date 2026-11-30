@@ -37,5 +37,7 @@ public:
     void setPos(double px, double py, double pz);
 
     virtual bool intersection(const KitchenObject& other) const;
+
+    bool operator==(const KitchenObject& other) const;
     virtual std::string getType() const = 0;
 };

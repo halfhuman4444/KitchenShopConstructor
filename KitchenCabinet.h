@@ -1,5 +1,7 @@
 #pragma once
 
+#include <istream>
+#include <ostream>
 #include <string>
 
 #include "KitchenObject.h"
@@ -22,4 +24,9 @@ public:
     void setMaterial(const std::string& mat);
 
     std::string getType() const override;
+
+    bool operator==(const KitchenCabinet& other) const;
 };
+
+std::ostream& operator<<(std::ostream& out, const KitchenCabinet& cabinet);
+std::istream& operator>>(std::istream& in, KitchenCabinet& cabinet);

@@ -1,5 +1,7 @@
 #pragma once
 
+#include <istream>
+#include <ostream>
 #include <string>
 
 #include "KitchenObject.h"
@@ -28,4 +30,9 @@ public:
     void turnOff();
 
     std::string getType() const override;
+
+    bool operator==(const Appliance& other) const;
 };
+
+std::ostream& operator<<(std::ostream& out, const Appliance& appliance);
+std::istream& operator>>(std::istream& in, Appliance& appliance);
