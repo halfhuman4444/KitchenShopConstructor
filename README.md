@@ -1,92 +1,77 @@
-# Objectorientedp2026
+# KitchenShopConstructor
 
+Лабораторная работа по ООП на C++. Это планировщик кухонь: можно завести несколько кухонь, расставить в них шкафы и технику и проверить, нормально ли всё стоит. Работать с ним можно через консоль или через окно на Qt.
 
+## Что умеет
 
-## Getting started
+- добавлять, открывать и удалять кухни;
+- добавлять в кухню шкафы (материал, размеры, положение) и технику (название, размеры, положение, включена или нет), а потом удалять их;
+- проверять расстановку;
+- сохранять все кухни в текстовый файл и загружать обратно.
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+В консоли ещё можно найти кухни, которые совпадают с сохранёнными в файле. В графическом интерфейсе есть поиск по началу названия.
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+## Правила расстановки
 
-## Add your files
+Кухня считается расставленной правильно, если:
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
+1. все предметы целиком помещаются внутри неё;
+2. техника стоит на полу;
+3. предметы не пересекаются друг с другом (касаться можно);
+4. между шкафами из разных материалов расстояние не меньше 2.
 
+Позиция предмета задаётся по его центру. Например, шкаф высотой 2, стоящий на полу, имеет координату Z = 1.
+
+## Как устроен код
+
+`KitchenObject` это абстрактный базовый класс с размерами, позицией и проверкой пересечения. От него наследуются `KitchenCabinet` (шкаф) и `Appliance` (техника).
+
+`KitchenPlan` описывает одну кухню: хранит её размеры, списки шкафов и техники и проверяет правила расстановки.
+
+`PrefixTree<T>` это шаблонное префиксное дерево, написанное вручную. В нём лежат кухни, ключом служит название. У дерева есть копирование, `[]`, `<<`, `==`, `&&` (общие элементы двух деревьев) и работа с файлами.
+
+Консольный интерфейс находится в `ConsoleInterface.cpp`, графический в `Gui.cpp`.
+
+Из ООП здесь есть наследование, виртуальные функции, инкапсуляция, перегрузка операторов, шаблоны и исключения.
+
+## Сборка
+
+Проект написан под Windows (используется `windows.h`). Понадобятся:
+
+- компилятор с поддержкой C++20;
+- CMake 4.0 или новее;
+- Qt 6 с модулем Widgets (нужен для сборки, даже если пользоваться только консолью).
+
+Я собирал в CLion с MinGW и Qt 6. Из терминала это выглядит так:
+
+```bash
+cmake -S . -B cmake-build-debug -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Debug -DCMAKE_PREFIX_PATH=C:/Qt/<версия>/mingw_64
+cmake --build cmake-build-debug
 ```
-cd existing_repo
-git remote add origin https://git.miem.hse.ru/blank2203638/objectorientedp2026.git
-git branch -M master
-git push -uf origin master
+
+Путь к Qt замените на свой. Чтобы программа запустилась, папка `bin` из Qt должна быть в `PATH`.
+
+## Запуск
+
+```bash
+cmake-build-debug\OOP2026.exe          # магазин кухонь в консоли
+cmake-build-debug\OOP2026.exe gui      # окно на Qt
+cmake-build-debug\OOP2026.exe kitchen  # планировщик одной кухни
 ```
 
-## Integrate with your tools
+Ещё есть `run_console.bat` и `run_gui.bat`.
 
-- [ ] [Set up project integrations](https://git.miem.hse.ru/blank2203638/objectorientedp2026/-/settings/integrations)
+## Пример
 
-## Collaborate with your team
+В консоли:
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Automatically merge when pipeline succeeds](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
+1. Выбрать `1` (добавить кухню) и ввести `loft 10 10 3`.
+2. Выбрать `2` (открыть кухню) и ввести `loft`.
+3. Выбрать `1` (добавить шкаф): материал `wood`, размеры `2 2 2`, позиция `2 2 1`.
+4. Выбрать `4` (проверить). Программа ответит `Kitchen conditions are satisfied`.
 
-## Test and Deploy
+Названия и материалы вводятся одним словом, без пробелов.
 
-Use the built-in continuous integration in GitLab.
+## Тесты
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing(SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
-
-***
-
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thank you to [makeareadme.com](https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+Тесты написаны на `assert` и лежат в `main.cpp`. Чтобы их запустить, раскомментируйте строку `#define RUN_TESTS`, пересоберите проект в Debug и запустите программу.
